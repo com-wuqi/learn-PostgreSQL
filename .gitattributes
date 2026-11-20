@@ -1,0 +1,17 @@
+# 双系统共享 NTFS 仓库：统一用 LF，避免在 Windows/Linux 之间来回 checkout 产生假改动
+* text=auto eol=lf
+
+*.sh   text eol=lf
+*.sql  text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+*.bat  text eol=crlf
+*.ps1  text eol=crlf
+
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.pdf  binary
+*.dump binary
+*.gz   binary
