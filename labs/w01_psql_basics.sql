@@ -26,6 +26,15 @@ SELECT current_user AS who, current_database() AS db,
 -- 提示：\x 和 \timing 都是开关，用完必须关，否则后面全是噪声。
 --
 -- 写：
+\dt shop.*
+-- \d+ shop.orders
+\timing on -- 计时
+-- select shop.orders.ordered_at from shop.orders
+SELECT count(*) FROM shop.events;
+\timing off
+\x on -- 扩展显示
+select * from shop.tenants where tenant_id = 1;
+\x off
 
 \echo '=== 练习 2：不依赖 \d，直接从目录表查表和索引 ==='
 -- 需求：列出 shop 每张表的估算行数与总占用空间（含索引），按空间降序；
@@ -35,17 +44,48 @@ SELECT current_user AS who, current_database() AS db,
 --
 -- 写：
 
+SELECT c.relname AS 表, c.reltuples::bigint AS 估算行数,
+       pg_size_pretty(pg_total_relation_size(c.oid)) AS 总大小
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace   -- 查 shop：search_path 默认只有 "$user", public
+WHERE n.nspname = 'shop' AND c.relkind = 'r'
+ORDER BY pg_total_relation_size(c.oid) DESC;
+
+-- 列定义走 information_schema；索引只能走 pg_catalog（它没有索引视图）：
+SELECT column_name, data_type, is_nullable FROM information_schema.columns
+WHERE table_schema = 'shop' AND table_name = 'orders';
+
+-- SELECT t.relname AS 表, i.relname AS 索引, x.indisunique AS 唯一,
+--        x.indpred IS NOT NULL AS 部分索引, pg_get_indexdef(x.indexrelid) AS 定义
+-- FROM pg_index x
+-- JOIN pg_class i ON i.oid = x.indexrelid
+-- JOIN pg_class t ON t.oid = x.indrelid
+-- WHERE t.relnamespace = 'shop'::regnamespace   -- 比 join pg_namespace 短
+-- ORDER BY 1, 2;
+
 \echo '=== 练习 3：numeric 与 float8，钱到底该用哪个 ==='
 -- 需求：算 0.1+0.2 并判断是否等于 0.3；再对比 round(2.675, 2) 在两种类型下的结果。
 -- 提示：float8 是二进制浮点，0.1 存不准；numeric 是十进制，但要指定 scale。
 --
 -- 写：
+select 0.1::float8 + 0.2::float8 as float8,
+0.1::numeric + 0.2::numeric as numeric8,
+(0.1::float8 + 0.2::float8) = 0.3::float8 as check_float,
+(0.1::numeric + 0.2::numeric) = 0.3::numeric as checkit
+;
+SELECT 0.1::float8 * 3 AS float_乘积, 0.1::numeric * 3 AS numeric_乘积;
+SELECT sum(amount) FROM shop.payments;
 
 \echo '=== 练习 4：timestamptz vs timestamp，以及 char(n) 的尾部空格 ==='
 -- 需求：把同一瞬间写成两个不同时区的字面量并比较；再证明 char(4) 比较忽略尾空格。
 -- 提示：timestamp 不带时区、不替你换算；char(n) 定长补空格，等号比较忽略尾空格。
 --
 -- 写：
+SELECT '2026-01-01 00:00:00+00'::timestamptz AS utc写法,
+       '2025-12-31 19:00:00-05'::timestamptz AS 纽约写法,
+       '2026-01-01 00:00:00+00'::timestamptz = '2025-12-31 19:00:00-05'::timestamptz AS 同一瞬间;  -- true
+SELECT now() AS 带时区, now()::timestamp AS 丢时区;   -- 丢时区不报错，只在换机器或跨夏令时错
+select 'abc'::char(3) = 'abc  ' as check_char, --
+       'abc'::varchar(3) = 'abc   ' as check_varchar;
 
 \echo '=== 练习 5：uuid 主键 vs bigint 主键，以及 COPY 批量导入 ==='
 -- 需求：比较两种主键的字节数；再写一条把 CSV 灌进 shop.events 的 COPY（只写不跑）。
@@ -53,7 +93,8 @@ SELECT current_user AS who, current_database() AS db,
 --       客户端本地文件要用 psql 的 \copy。
 --
 -- 写：
-
+\! pwd
+-- \copy shop.events (tenant_id, customer_id, kind, payload, occurred_at) FROM 'events.csv' WITH (FORMAT csv, HEADER true)
 -- ============ 参考答案（先自己写，再看这里） ============
 
 -- 练习 1：
