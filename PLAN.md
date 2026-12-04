@@ -1,11 +1,11 @@
 # 16 周 PostgreSQL 就业路线
 
-> 主文档。每周一个小节，结构固定：目标 → 必学 → 动手 → 验收 → 阅读 → 时间。
-> 配套：环境问题看 [README.md](README.md)，打勾清单和面试题看 [CHECKLIST.md](CHECKLIST.md)。
+> 周次参考：目标 → 必学 → 动手 → 验收 → 阅读 → 时间。先在 [README](README.md) 看当前进度，再按需要查本计划。
+> 配套：环境问题看[环境与操作](docs/operations.md)，打勾清单和面试题看 [CHECKLIST.md](CHECKLIST.md)。
 
 ## 0. 这份计划怎么用
 
-**基线版本**：PostgreSQL 18（当前稳定线 18.6）。Ubuntu 24.04 自带源只有 16，用 `scripts/ubuntu-setup.sh` 装 18。
+**基线版本**：PostgreSQL 18。Ubuntu 24.04 自带源只有 16，用 `scripts/ubuntu-setup.sh` 装 18。
 **总时长**：16 周 × 8–12 小时。每周固定结构：
 
 | 时段 | 时长 | 做什么 |
@@ -29,7 +29,7 @@
 **目标**：让 `bash scripts/smoke-test.sh` 输出 `ALL CHECKS PASSED`，然后知道自己从哪周开始。
 
 **动手**
-1. `bash scripts/ubuntu-setup.sh` → `bash scripts/smoke-test.sh`（见 README 第二节）。
+1. `bash scripts/ubuntu-setup.sh` → `bash scripts/smoke-test.sh`（见[环境与操作](docs/operations.md)）。
 2. `bash scripts/env-check.sh`，把输出存到 `notes/w00.md`。
 3. 做下面 10 题自测，**不查资料，限时 15 分钟**。
 
@@ -82,7 +82,7 @@
 - `GROUP BY` / `HAVING` 与 `WHERE` 的执行顺序差异。
 - `ORDER BY` 的 NULL 位置（`NULLS FIRST/LAST`）、稳定排序（加唯一列做 tiebreak）。
 
-**动手**：`labs/w02_query_core.sql`（5 题）——`customers.country` 有 5% NULL、`payments` 一单可能多笔，正好练。
+**动手**：先做 [W02 三道自动验收题](docs/w02-query-core.md)，再用 [原 W02 lab](labs/w02_query_core.sql) 在 `shop` 里练完整分页、支付重试和聚合。
 
 **验收**
 - [ ] 能解释"为什么 `LEFT JOIN` 写完变成内连接"，并给出两种修法
